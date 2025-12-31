@@ -18,7 +18,7 @@ interface OutputSectionProps {
     mode?: 'single' | 'chain';
 }
 
-// Ring Gauge Component for Score Display
+// Ring Gauge Component for Score Display - Compact & Modern
 const ScoreGauge = ({
     value,
     max,
@@ -31,36 +31,36 @@ const ScoreGauge = ({
     color?: 'indigo' | 'emerald' | 'blue';
 }) => {
     const percentage = (value / max) * 100;
-    const circumference = 2 * Math.PI * 36;
+    const circumference = 2 * Math.PI * 28;
     const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
     const colorClasses = {
-        indigo: { stroke: '#6366f1', text: 'text-primary' },
-        emerald: { stroke: '#10b981', text: 'text-success' },
-        blue: { stroke: '#3b82f6', text: 'text-blue-400' },
+        indigo: { stroke: '#818cf8', bg: 'bg-indigo-500/10', text: 'text-indigo-400' },
+        emerald: { stroke: '#34d399', bg: 'bg-emerald-500/10', text: 'text-emerald-400' },
+        blue: { stroke: '#60a5fa', bg: 'bg-blue-500/10', text: 'text-blue-400' },
     };
 
     const colors = colorClasses[color];
 
     return (
-        <div className="flex flex-col items-center">
-            <div className="relative w-20 h-20">
-                <svg className="w-full h-full -rotate-90" viewBox="0 0 80 80">
+        <div className="flex flex-col items-center gap-2">
+            <div className={`relative w-14 h-14 ${colors.bg} rounded-full p-1`}>
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 64 64">
                     <circle
-                        cx="40"
-                        cy="40"
-                        r="36"
+                        cx="32"
+                        cy="32"
+                        r="28"
                         fill="none"
                         stroke="#27272a"
-                        strokeWidth="6"
+                        strokeWidth="4"
                     />
                     <circle
-                        cx="40"
-                        cy="40"
-                        r="36"
+                        cx="32"
+                        cy="32"
+                        r="28"
                         fill="none"
                         stroke={colors.stroke}
-                        strokeWidth="6"
+                        strokeWidth="4"
                         strokeLinecap="round"
                         strokeDasharray={circumference}
                         strokeDashoffset={strokeDashoffset}
@@ -70,27 +70,31 @@ const ScoreGauge = ({
                     />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className={`text-lg font-bold ${colors.text}`}>{value}</span>
-                    <span className="text-[10px] text-text-muted">/{max}</span>
+                    <span className={`text-sm font-bold ${colors.text}`}>{value}</span>
                 </div>
             </div>
-            <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider mt-2">{label}</span>
+            <div className="text-center">
+                <span className="text-[9px] font-semibold text-text-muted uppercase tracking-wider block">{label}</span>
+                <span className="text-[8px] text-text-muted/60">/{max}</span>
+            </div>
         </div>
     );
 };
 
-// Total Score Badge (cleaner, badge-style)
+// Total Score Badge - Compact with gradient glow
 const TotalScoreBadge = ({ score }: { score: number }) => {
     const getScoreColor = () => {
-        if (score >= 80) return 'text-success';
-        if (score >= 60) return 'text-primary';
-        return 'text-warning';
+        if (score >= 80) return { text: 'text-emerald-400', glow: 'shadow-emerald-500/20', border: 'border-emerald-500/30' };
+        if (score >= 60) return { text: 'text-indigo-400', glow: 'shadow-indigo-500/20', border: 'border-indigo-500/30' };
+        return { text: 'text-amber-400', glow: 'shadow-amber-500/20', border: 'border-amber-500/30' };
     };
 
+    const colors = getScoreColor();
+
     return (
-        <div className="bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-4 flex flex-col items-center justify-center">
-            <span className={`text-4xl font-bold ${getScoreColor()}`}>{score}</span>
-            <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider mt-1">Total Score</span>
+        <div className={`bg-zinc-900/80 border ${colors.border} rounded-xl px-5 py-3 flex flex-col items-center justify-center shadow-lg ${colors.glow}`}>
+            <span className={`text-3xl font-bold ${colors.text}`}>{score}</span>
+            <span className="text-[9px] font-semibold text-text-muted uppercase tracking-wider mt-0.5">Total</span>
         </div>
     );
 };
@@ -185,16 +189,16 @@ const OutputSection: React.FC<OutputSectionProps> = ({
                 )}
 
                 {mode === 'single' && promptScore && !isScoring && (
-                    <div className="mb-6 p-5 rounded-xl bg-surface-highlight border border-border">
-                        <div className="flex items-center gap-2 mb-5">
-                            <div className="bg-primary/10 p-1.5 rounded-lg">
-                                <Sparkles size={14} className="text-primary" />
+                    <div className="mb-4 p-4 rounded-xl bg-zinc-900/50 border border-zinc-800">
+                        <div className="flex items-center gap-2 mb-4">
+                            <div className="bg-indigo-500/10 p-1 rounded-md">
+                                <Sparkles size={12} className="text-indigo-400" />
                             </div>
-                            <h3 className="text-sm font-bold text-text-main uppercase tracking-wider">AI Quality Analysis</h3>
+                            <h3 className="text-xs font-semibold text-text-muted uppercase tracking-wider">Quality Score</h3>
                         </div>
 
-                        <div className="flex items-center justify-between gap-4">
-                            <div className="flex gap-6">
+                        <div className="flex items-center justify-between">
+                            <div className="flex gap-4">
                                 <ScoreGauge value={promptScore.clarity} max={30} label="Clarity" color="indigo" />
                                 <ScoreGauge value={promptScore.specificity} max={30} label="Specificity" color="emerald" />
                                 <ScoreGauge value={promptScore.structure} max={40} label="Structure" color="blue" />
@@ -203,8 +207,8 @@ const OutputSection: React.FC<OutputSectionProps> = ({
                         </div>
 
                         {isMegaPrompt && (
-                            <div className="mt-4 text-xs font-medium text-primary bg-primary/10 border border-primary/20 px-3 py-2 rounded-lg inline-flex items-center gap-1.5">
-                                <Zap size={12} /> Mega Prompt Mode Active
+                            <div className="mt-3 text-[10px] font-medium text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-1.5 rounded-md inline-flex items-center gap-1">
+                                <Zap size={10} /> Mega Prompt
                             </div>
                         )}
                     </div>
