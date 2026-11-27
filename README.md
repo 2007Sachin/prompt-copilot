@@ -1,82 +1,61 @@
-# PromptCopilot - Advanced Prompt Engineering Workbench
+# PromptCopilot
 
-PromptCopilot is a professional-grade IDE for crafting, testing, and optimizing LLM prompts. It implements best practices from Google's Prompt Engineering whitepaper and other leading research.
+A workbench for building, scoring and comparing LLM prompts, so prompt quality becomes something you can see and iterate on instead of guess.
 
-## 🚀 Features
+**Live app:** [prompt-copilot-six.vercel.app](https://prompt-copilot-six.vercel.app) (sign-in required)
 
-- **Advanced Prompt Builder**: Combine Use Cases, Techniques (CoT, Few-Shot, etc.), and Output Formats.
-- **Auto-Prompt Engineering (APE)**: Automatically generate and score prompt variants using heuristic algorithms.
-- **Mega Prompt Mode**: Create comprehensive, multi-section prompts (1-2 pages) with structured schemas.
-- **Model Comparison**: Run prompts against mock adapters (OpenAI, Claude, Llama) side-by-side with cost/token estimates.
-- **Heuristic Scoring**: Real-time evaluation of prompt quality (Clarity, Structure, Schema Compliance).
-- **History & Versioning**: Save, load, and manage prompt iterations locally.
+## Problem
 
-## 🛠️ Setup & Run
+Most people write prompts by trial and error: no structure, no way to tell whether a change helped, and no record of what worked. Teams end up with prompts that drift between people and models.
 
-1. **Install Dependencies**
-   ```bash
-   npm install
-   ```
+## Approach
 
-2. **Start Development Server**
-   ```bash
-   npm run dev
-   ```
-   Access the app at `http://localhost:5173`
+Treat a prompt like a product spec: assemble it from proven parts, score it before running it, generate alternatives, and keep a history.
 
-3. **Build for Production**
-   ```bash
-   npm run build
-   ```
-
-## 🔑 API Configuration
-
-This MVP uses **mock model adapters** for security and ease of testing. To connect real APIs:
-
-1. Open `src/lib/promptEngine.ts`
-2. Locate `runMockModel` function.
-3. Replace the mock logic with actual API calls using your keys:
-
-```typescript
-// Example for OpenAI
-const response = await fetch('https://api.openai.com/v1/chat/completions', {
-  headers: { 'Authorization': `Bearer ${import.meta.env.VITE_OPENAI_KEY}` },
-  // ...
-});
+```mermaid
+flowchart LR
+    A[Use case + technique<br/>+ length + output format] --> B[Prompt builder]
+    B --> C[Heuristic score<br/>clarity, structure, schema]
+    B --> D[APE: generate and<br/>score variants]
+    B --> E[Run on chosen model<br/>OpenAI, Anthropic, Groq, Gemini]
+    E --> F[Side-by-side comparison]
+    B --> G[(History in Supabase)]
 ```
 
-Create a `.env` file in the root:
-```
-VITE_OPENAI_KEY=sk-...
-VITE_ANTHROPIC_KEY=sk-...
-```
+## What it does
 
-## 📚 Reference Documentation
+- **Builder:** combines 5 use cases, 20 prompting techniques (zero-shot, few-shot, chain of thought, step-back, self-consistency and more), 3 length modes and 5 output formats.
+- **Scoring:** a heuristic score rewards an output schema, clear constraints and section structure, and penalises vague wording.
+- **Auto prompt engineering (APE):** generates prompt variants and ranks them.
+- **Multi-model runs:** bring your own OpenAI, Anthropic, Groq or Gemini key and compare outputs, tokens and estimated cost.
+- **History and usage:** prompts and usage stats are saved per user in Supabase; sign-in is handled by Clerk.
 
-This project is built based on the following core references:
+System tasks (generation, scoring, variants) run on a fixed model, `llama-3.3-70b-versatile` on Groq, so results stay comparable whichever model the user picks for the final run.
 
-- **Google TechAI Whitepaper**: `file:///mnt/data/2025-01-18-pdf-1-TechAI-Goolge-whitepaper_Prompt Engineering_v4-af36dcc7a49bb7269a58b1c9b89a8ae1.pdf`
-- **Prompt Engineering Guide**: `file:///mnt/data/book_english_version.pdf`
+## Tech stack
 
-## 🧠 APE Heuristics
+React, TypeScript, Vite, Tailwind CSS, Framer Motion, Recharts · Clerk (auth) · Supabase (storage) · OpenAI, Anthropic, Groq and Google Generative AI SDKs · Vercel
 
-The Auto-Prompt Engineering (APE) engine scores prompts based on:
-- **Schema Presence**: (+30) Ensures structured output.
-- **Clarity**: (-10 per ambiguity) Penalizes vague words like "maybe", "try".
-- **Constraint Respect**: (+10) Verifies constraints are included.
-- **Structure**: (+2 per section) Rewards clear markdown structure.
+## Run locally
 
-## 📦 Deployment
-
-To deploy to Vercel or Netlify:
-
-1. Run `npm run build`
-2. Upload the `dist/` folder or connect your Git repository.
-3. Ensure build command is `npm run build` and output dir is `dist`.
-
-## 🧪 Testing
-
-Run the smoke test to verify the prompt engine logic:
 ```bash
-npm test
+npm install
+cp .env.example .env     # values below
+npm run dev              # http://localhost:5173
 ```
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon (public) key |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
+
+Database: run `supabase-setup.sql`, then `schema.sql`, in the Supabase SQL editor. Model API keys are entered by each user in Settings, not in `.env`.
+
+Checks: `npm run typecheck`, `npm run lint`, `npm test` (prompt-engine smoke test), `npm run build`. Deployment notes are in `DEPLOYMENT_GUIDE.md`.
+
+## Product notes
+
+- Scoring is deliberately heuristic and instant, so feedback arrives while typing rather than after a paid model call.
+- Separating the system model from the user's model keeps scores consistent across providers.
+- User API keys are stored in the browser and only obfuscated there. Moving model calls behind a server would be the next step before wider use.
